@@ -27,7 +27,7 @@
   var app=n.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||/[?&]app=1/.test(q);
   if(app)document.documentElement.className+=' app';
   // 새 버전 확인: 게임을 고쳐 올리면 다음에 열거나 돌아올 때 저장하고 새로 불러옴
-  var V='s23f-12302357';
+  var V='s23f-12302359';
   function chk(){
     if(!window.fetch)return;
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -448,14 +448,14 @@ h3+.gup,.gup{background:#fff1c9;border:.1em solid #e0a43a;border-radius:.7em;pad
 <div id="loading">알래스카 붕어빵 공장 여는 중…<div class="b"><div id="loadbar"></div></div></div>
 <div id="game"></div>
 <div id="ui"></div>
-<script src="phaser.min.js"></script>
-<script src="sim.js?v=s23f"></script>
-<script src="story.js?v=s23f"></script>
-<script src="ui.js?v=s23f"></script>
-<script src="wk_bori.js?v=b2"></script>
-<script async src="wk_cat.js?v=b2"></script>
-<script async src="wk_ham.js?v=b2"></script>
-<script async src="wk_cpcg.js?v=b2"></script>
-<script src="game.js?v=s23f"></script>
+<script src="phaser.min.js?v=s23f-12302359"></script>
+<script src="sim.js?v=s23f-12302359"></script>
+<script src="story.js?v=s23f-12302359"></script>
+<script src="ui.js?v=s23f-12302359"></script>
+<script src="wk_bori.js?v=s23f-12302359"></script>
+<script async src="wk_cat.js?v=s23f-12302359"></script>
+<script async src="wk_ham.js?v=s23f-12302359"></script>
+<script async src="wk_cpcg.js?v=s23f-12302359"></script>
+<script src="game.js?v=s23f-12302359"></script>
 </body>
 </html>
