@@ -19,6 +19,7 @@
   /* 홈 화면 앱으로 열면 노치·홈 막대 자리까지 화면 전체를 씀 (사파리로 열면 예전 그대로) */
   html.app,html.app body{height:100%;overscroll-behavior:none}
   html.app #game{top:0;bottom:0;left:0;right:0}
+  html.app .lbar{bottom:calc(1.2% + env(safe-area-inset-bottom,0px))}
 </style>
 <script>
 (function(){
@@ -26,7 +27,7 @@
   var app=n.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||/[?&]app=1/.test(q);
   if(app)document.documentElement.className+=' app';
   // 새 버전 확인: 게임을 고쳐 올리면 다음에 열거나 돌아올 때 저장하고 새로 불러옴
-  var V='s23f-12301540';
+  var V='s23f-12302357';
   function chk(){
     if(!window.fetch)return;
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
