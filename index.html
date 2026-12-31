@@ -34,10 +34,11 @@
     var qt=/[?&]safetop=(\d+)/.exec(q), qb=/[?&]safebot=(\d+)/.exec(q);
     var real=ios||!!m;
     window.ABF_APP={w:sw,h:sh,
-      ft:qt?+qt[1]:(ios?(sh>=852?59:sh>=812?47:20):0),
+      ft:qt?+qt[1]:(ios?(sh>=852?50:sh>=812?34:20):0),   // 아이폰: 다이내믹 아일랜드(852 이상)·노치 바로 아래부터 게임 (사용자 요청 Dec 31)
+     
       fb:qb?+qb[1]:(ios?(sh>=812?34:0):0), forced:!!qt};
-    var T='max(env(safe-area-inset-top,0px),'+window.ABF_APP.ft+'px)', B='max(env(safe-area-inset-bottom,0px),'+window.ABF_APP.fb+'px)';
-    document.write('<style>html.app,html.app body{position:fixed;left:0;top:0;width:'+sw+'px;height:'+sh+'px;margin:0;overflow:hidden;overscroll-behavior:none;background:#7f4d27 url(app_top_wood.png?v=s30a-1231143558) 50% 0/100% auto repeat-y}html.app{--sb:'+B+'}html.app .lbar{bottom:calc(1.2% + var(--sb))}html.app #game{position:fixed;left:0;top:'+T+';right:auto;bottom:auto;width:'+sw+'px;height:calc('+sh+'px - '+T+')}</style>');
+    var T=(ios||qt)?window.ABF_APP.ft+'px':'max(env(safe-area-inset-top,0px),'+window.ABF_APP.ft+'px)', B='max(env(safe-area-inset-bottom,0px),'+window.ABF_APP.fb+'px)';
+    document.write('<style>html.app,html.app body{position:fixed;left:0;top:0;width:'+sw+'px;height:'+sh+'px;margin:0;overflow:hidden;overscroll-behavior:none;background:#7f4d27 url(app_top_wood.png?v=s30a-1231143716) 50% 0/100% auto repeat-y}html.app{--sb:'+B+'}html.app .lbar{bottom:calc(1.2% + var(--sb))}html.app #game{position:fixed;left:0;top:'+T+';right:auto;bottom:auto;width:'+sw+'px;height:calc('+sh+'px - '+T+')}</style>');
     // 키보드(간판 이름 쓰기 등)를 닫은 뒤 화면이 위로 밀려 있으면 제자리로
     var top0=function(){try{if(window.scrollY||window.scrollX||(window.visualViewport&&visualViewport.offsetTop))window.scrollTo(0,0);}catch(e){}};
     document.addEventListener('focusout',function(){setTimeout(top0,80);setTimeout(top0,450);});
@@ -46,7 +47,7 @@
     window.addEventListener('orientationchange',function(){setTimeout(function(){location.reload();},400);});
   }
   // 새 버전 확인: 게임을 고쳐 올리면 다음에 열거나 돌아올 때 저장하고 새로 불러옴
-  var V='s30a-1231143558';
+  var V='s30a-1231143716';
   function chk(){
     if(!window.fetch)return;
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -467,14 +468,14 @@ h3+.gup,.gup{background:#fff1c9;border:.1em solid #e0a43a;border-radius:.7em;pad
 <div id="loading">알래스카 붕어빵 공장 여는 중…<div class="b"><div id="loadbar"></div></div></div>
 <div id="game"></div>
 <div id="ui"></div>
-<script src="phaser.min.js?v=s30a-1231143558"></script>
-<script src="sim.js?v=s30a-1231143558"></script>
-<script src="story.js?v=s30a-1231143558"></script>
-<script src="ui.js?v=s30a-1231143558"></script>
-<script src="wk_bori.js?v=s30a-1231143558"></script>
-<script async src="wk_cat.js?v=s30a-1231143558"></script>
-<script async src="wk_ham.js?v=s30a-1231143558"></script>
-<script async src="wk_cpcg.js?v=s30a-1231143558"></script>
-<script src="game.js?v=s30a-1231143558"></script>
+<script src="phaser.min.js?v=s30a-1231143716"></script>
+<script src="sim.js?v=s30a-1231143716"></script>
+<script src="story.js?v=s30a-1231143716"></script>
+<script src="ui.js?v=s30a-1231143716"></script>
+<script src="wk_bori.js?v=s30a-1231143716"></script>
+<script async src="wk_cat.js?v=s30a-1231143716"></script>
+<script async src="wk_ham.js?v=s30a-1231143716"></script>
+<script async src="wk_cpcg.js?v=s30a-1231143716"></script>
+<script src="game.js?v=s30a-1231143716"></script>
 </body>
 </html>
