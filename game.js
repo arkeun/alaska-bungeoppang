@@ -26,6 +26,8 @@ const S23D = Math.max(0, 364 - EXT_C), S23THIN = S23D >= 76, S23B = S23THIN ? 76
 const EXT = S23D ? 109 - S23T : Math.round(EXT_C * 0.3), EXT_B = EXT_C - EXT, DB = Math.max(0, Math.round(EXT_B * 0.7));   // DB: 아래 바닥이 늘면 칠판·나가는 길·두 번째 줄을 그만큼 아래로. 위로 보이는 만큼(EXT), 아래로 늘거나 잘린 만큼(EXT_B)   // 수정19: 화면 꽉 채우기
 const S23_BV = 311 - S23B, S23_BT = H + EXT_B - S23_BV, S23_SLIPY = S23THIN ? 148 : (108 + S23_BV) / 2;
 window.ABF_EXT = EXT_C; window.ABF_TOP = EXT; const ROW_RAIL = EXT >= 140;
+const SAFE_T = (() => { try { const px = +window.ABF_SAFE_TOP_PX || 0; if (!(px > 0)) return 0; const r = document.getElementById('game').getBoundingClientRect(); const sc = r.width / W; return sc > 0 ? Math.round(px / sc) + 4 : 0; } catch (e) { return 0; } })(); window.ABF_SAFE = SAFE_T;   // 홈 화면 앱: 위쪽 줄을 내리는 높이(게임 좌표)
+
 const SAVE_KEY = 'abf-v2';
 const FONT = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
 const BROWN = 0x3d1c13, CREAM = 0xfff4dc;
@@ -337,7 +339,7 @@ class Factory extends Phaser.Scene {
       // 나무 띠 (아래 버튼 줄과 같은 결)
       const g = this.add.graphics().setDepth(59.5);
       g.fillStyle(0x000000, 0.22).fillRect(0, 118, W, 10);
-      this.add.image(0, 0, 'p23_topwood').setOrigin(0).setDepth(59.4);   // 수정32: 홈 화면 앱 시계 뒤 나무판과 같은 그림
+      this.add.image(0, 0, 'p23_topwood').setOrigin(0).setDepth(59.4); if (SAFE_T) for (let y = 0; y > -SAFE_T; ) { const im = this.add.image(0, y, 'p23_topwood').setOrigin(0, 1).setDepth(59.4); y -= Math.max(20, im.displayHeight); }   // 수정32: 홈 화면 앱 시계 뒤 나무판과 같은 그림
       g.lineStyle(5, 0x3d1c13).lineBetween(0, 119, W, 119);
       const pill = (x, w, fill) => { g.fillStyle(0x000000, 0.22).fillRoundedRect(x + 3, 24, w, 80, 40); g.fillStyle(fill).fillRoundedRect(x, 20, w, 80, 40); g.lineStyle(5, 0x3d1c13).strokeRoundedRect(x, 20, w, 80, 40); };
       pill(16, 910, 0xfff4dc);
@@ -349,8 +351,8 @@ class Factory extends Phaser.Scene {
       this.likeT.setVisible(false).disableInteractive(); this.likeH.setVisible(false); if (this.likeG) this.likeG.setVisible(false); const z = this.add.zone(16, 20, 910, 80).setOrigin(0).setDepth(70).setInteractive({ useHandCursor: true }); void z;
     }
     if (EXT) {   // 수정19: 위로 늘린 칸. 위쪽 정보 줄은 맨 위로, 그 아래는 나무 띠(동그라미 버튼 줄 자리)
-      this.cameras.main.setScroll(0, -EXT); this.hud.y = -EXT;   // 시계 막대도 같이
-      this.children.list.slice(hud0).forEach(o => { if (o.y < 400) o.y -= EXT; });
+      this.cameras.main.setScroll(0, -EXT); this.hud.y = -EXT + SAFE_T;   // 시계 막대도 같이
+      this.children.list.slice(hud0).forEach(o => { if (o.y < 400) o.y -= EXT - SAFE_T; });
     }
     if (EXT_B) this.children.list.slice(hud0).forEach(o => { if (o.y >= 1500 && o.y < 1700) o.y += EXT_B; });   // 아래 버튼은 화면 맨 아래에
     this.night = this.add.rectangle(0, -400, W, H + 700, 0x16213e).setOrigin(0).setDepth(50).setAlpha(0);
@@ -1123,7 +1125,7 @@ class Factory extends Phaser.Scene {
       return { m, n, it };
     });
     const sm = m => m === 'flour' || m === 'coin' || m === 'heart', KS = 1.1, EX = window.ABF_TOP || 0;
-    const Y1 = EX ? -EX + 140 : 130, H1 = Math.round(58 * KS), Y2 = Y1 + H1 + 8, IC1 = 60 * KS, FS1 = Math.round(34 * KS), RX = 927, TOGW = Math.round(H1 * 1.2);
+    const Y1 = (EX ? -EX + 140 : 130) + SAFE_T, H1 = Math.round(58 * KS), Y2 = Y1 + H1 + 8, IC1 = 60 * KS, FS1 = Math.round(34 * KS), RX = 927, TOGW = Math.round(H1 * 1.2);
     const pillG = (px, py, w, h, warn) => g.fillStyle(0x000000, 0.16).fillRoundedRect(px + 2, py + 3, w, h, 26).fillStyle(warn ? 0xffe3dc : 0xfff4dc).lineStyle(3, 0x8a5a32).fillRoundedRect(px, py, w, h, 26).strokeRoundedRect(px, py, w, h, 26);
     const fix = (r, k) => (22 + IC1 * (sm(r.m) ? 0.8 : 1)) * k;
     rows.forEach(r => r.it.t.setFontSize(FS1));
@@ -1138,7 +1140,7 @@ class Factory extends Phaser.Scene {
       x += w + GAP; });
     if (window.ABF_MENUY !== Y1 + EX || window.ABF_MENUW !== TOGW) { window.ABF_MENUW = TOGW; window.ABF_MENUX = RX - TOGW; window.ABF_MENUY = Y1 + EX; window.ABF_MENUH = H1; if (UI.syncTog) UI.syncTog(); }
     if (!this.mCells) this.mCells = [['pets', '🐾', '고용 현황'], ['crew', '🪑', '자리']].map(([k, ic, lb]) => { const t = this.add.text(0, 0, ic + ' ' + lb, { fontFamily: FONT, fontSize: FS1 + 'px', fontStyle: '900', color: '#54301e' }).setOrigin(0, 0.5).setDepth(61); const z = this.add.zone(0, 0, 10, 10).setOrigin(0).setDepth(72).setInteractive({ useHandCursor: true }); z.on('pointerup', () => { SND.init(); UI.open('panel', k); }); return { k, t, z }; });
-    { const TY = (EX ? -EX : 0) + 30, TH = 60, RE = 758, G2 = 6, LE = this.tDay ? this.tDay.x + this.tDay.width + 10 : 330; let fs = Math.round(FS1 * k1), noIc = false, ws;
+    { const TY = (EX ? -EX : 0) + 30 + SAFE_T, TH = 60, RE = 758, G2 = 6, LE = this.tDay ? this.tDay.x + this.tDay.width + 10 : 330; let fs = Math.round(FS1 * k1), noIc = false, ws;
       const lab = c => (noIc ? '' : (c.k === 'pets' ? '🐾 ' : '🪑 ')) + (c.k === 'pets' ? '고용 현황' : '자리');
       for (;;) { this.mCells.forEach(c => c.t.setText(lab(c)).setFontSize(fs)); ws = this.mCells.map(c => c.t.width + 20); if (RE - (ws[0] + ws[1] + G2) >= LE || (noIc && fs <= 24)) break; if (fs > 30) fs -= 1; else if (!noIc) { noIc = true; fs = Math.round(FS1 * k1); } else fs -= 2; }
       x = RE - (ws[0] + ws[1] + G2); this.tbX = x; this.topFit = { fs, noIc };
@@ -2493,13 +2495,13 @@ class Lodge extends Phaser.Scene {
     g.fillStyle(0xc9d7ea, 1); g.fillRect(W / 2 - 30, 560, 60, 960); g.fillRect(60, 1000, W - 120, 50);
     g.fillStyle(0xb0c0d8, 1); for (let y = 580; y < 1500; y += 46) { g.fillEllipse(W / 2 - 10, y, 12, 8); g.fillEllipse(W / 2 + 12, y + 22, 12, 8); }
     const hn = (s.houseName || '꼬리하우스').trim();
-    this.pill(W / 2, 110 - this.oy, (eve ? '🌙 ' : '🏠 ') + hn + (eve ? ' · 저녁 쉬는 시간' : ''), 0.5, 32).setBackgroundColor('#ffd25e').setInteractive({ useHandCursor: true }).on('pointerup', () => UI.open('nameHouse'));
+    this.pill(W / 2, 110 - this.oy + SAFE_T, (eve ? '🌙 ' : '🏠 ') + hn + (eve ? ' · 저녁 쉬는 시간' : ''), 0.5, 32).setBackgroundColor('#ffd25e').setInteractive({ useHandCursor: true }).on('pointerup', () => UI.open('nameHouse'));
     (A.ensureRegs(s)).filter(r => r.hearts >= 6).forEach((r, k) => { const d = A.regDef(r.id), x = 250 + k * 220, y = 1540;
       const im = this.t(this.add.image(x, y, 'reg_' + r.id).setOrigin(0.5, 1).setScale(1.3).setDepth(5)); this.t(this.add.text(x, y + 6, d.ic + ' ' + d.name + ' 놀러 왔어요', { fontFamily: FONT, fontSize: '24px', fontStyle: '900', color: '#ffffff', backgroundColor: '#d6336c', padding: { x: 6, y: 2 } }).setOrigin(0.5, 0).setDepth(6));
       this.anim.push(T => { im.y = y - Math.abs(Math.sin(T * 2 + k)) * 8; }); });
-    if (A.ST && s.st) { const dl = Object.keys(s.st.deco).filter(k => A.ST.DECO[k] && A.ST.DECO[k].where === 'lodge'); if (dl.length) this.pill(W / 2, 300 - this.oy, dl.map(k => A.ST.DECO[k].ic).join(' '), 0.5, 40).setBackgroundColor('#fffaf0').setInteractive({ useHandCursor: true }).on('pointerup', () => UI.open('deco')); }
-    if (!s.houseNamed) this.pill(W / 2, 232 - this.oy, '👆 위 문패를 눌러 집 이름을 지어 주세요', 0.5, 22).setBackgroundColor('#ffffff');
-    this.pill(W / 2, 172 - this.oy, eve ? '오늘 일 끝! 모두 집에서 자고, 먹고, 놀아요' : '낮에는 지친 알바만 쉬러 와요', 0.5, 22);
+    if (A.ST && s.st) { const dl = Object.keys(s.st.deco).filter(k => A.ST.DECO[k] && A.ST.DECO[k].where === 'lodge'); if (dl.length) this.pill(W / 2, 300 - this.oy + SAFE_T, dl.map(k => A.ST.DECO[k].ic).join(' '), 0.5, 40).setBackgroundColor('#fffaf0').setInteractive({ useHandCursor: true }).on('pointerup', () => UI.open('deco')); }
+    if (!s.houseNamed) this.pill(W / 2, 232 - this.oy + SAFE_T, '👆 위 문패를 눌러 집 이름을 지어 주세요', 0.5, 22).setBackgroundColor('#ffffff');
+    this.pill(W / 2, 172 - this.oy + SAFE_T, eve ? '오늘 일 끝! 모두 집에서 자고, 먹고, 놀아요' : '낮에는 지친 알바만 쉬러 와요', 0.5, 22);
     this.wins = [];
     for (const sp of A.SPECIES) this.cottage(sp, ...HOUSE_AT[sp]);
     const hint = this.pill(W / 2, 1470 + Math.max(0, this.vb - H) * 0.5, '집을 누르면 안이 보여요', 0.5, 26);
@@ -2564,8 +2566,8 @@ class Lodge extends Phaser.Scene {
     const g = this.t(this.add.graphics().setDepth(0));
     this.roomArt(sp, g);
     { const eve = A.isEve(s), hn = (s.houseName || '꼬리하우스').trim();   // 문패(누르면 이름 짓기) + 집 탭 넷(고양이부터)
-      this.pill(W / 2, 100 - this.oy, (eve ? '🌙 ' : '🏠 ') + hn, 0.5, 30).setBackgroundColor('#ffd25e').setInteractive({ useHandCursor: true }).on('pointerup', () => UI.open('nameHouse'));
-      const ty = (s.houseNamed ? 168 : 214) - this.oy; if (!s.houseNamed) this.pill(W / 2, 156 - this.oy, '👆 문패를 눌러 집 이름을 지어 주세요', 0.5, 20).setBackgroundColor('#ffffff');
+      this.pill(W / 2, 100 - this.oy + SAFE_T, (eve ? '🌙 ' : '🏠 ') + hn, 0.5, 30).setBackgroundColor('#ffd25e').setInteractive({ useHandCursor: true }).on('pointerup', () => UI.open('nameHouse'));
+      const ty = (s.houseNamed ? 168 : 214) - this.oy + SAFE_T; if (!s.houseNamed) this.pill(W / 2, 156 - this.oy + SAFE_T, '👆 문패를 눌러 집 이름을 지어 주세요', 0.5, 20).setBackgroundColor('#ffffff');
       this.tabs = A.SPECIES.map((k, i) => { const on = k === sp, b = this.pill(118 + i * 235, ty, A.SP_NAME[k], 0.5, on ? 27 : 25).setBackgroundColor(on ? '#ffd25e' : '#fff4dccc').setPadding(on ? 18 : 14, on ? 8 : 6);
         if (!on) b.setInteractive({ useHandCursor: true }).on('pointerup', () => { SND.sfx('tap'); UI.enterHouse(k); }); return b; });
       this.title = this.tabs[A.SPECIES.indexOf(sp)];
