@@ -21,7 +21,8 @@
   html.app #game{top:0;bottom:0;left:0;right:0}
   html.app{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
   html.app .lbar{bottom:calc(1.2% + var(--sb))}
-  html.app .pop:not(.sm){top:calc(9% + var(--st));max-height:calc(80% - var(--st) - var(--sb))}
+  html.app .pop:not(.sm){margin-top:var(--st)}
+  html.app .pop.hasnpc{max-height:calc(89.5% - 5.6em - var(--st))}
 </style>
 <script>
 (function(){
@@ -30,7 +31,7 @@
   if(app)document.documentElement.className+=' app';
   var st=/[?&]safetop=(\d+)/.exec(q);if(st)document.documentElement.style.setProperty('--st',st[1]+'px');
   // 새 버전 확인: 게임을 고쳐 올리면 다음에 열거나 돌아올 때 저장하고 새로 불러옴
-  var V='s23f-1231000148';
+  var V='s23f-1231000215';
   function chk(){
     if(!window.fetch)return;
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -451,14 +452,14 @@ h3+.gup,.gup{background:#fff1c9;border:.1em solid #e0a43a;border-radius:.7em;pad
 <div id="loading">알래스카 붕어빵 공장 여는 중…<div class="b"><div id="loadbar"></div></div></div>
 <div id="game"></div>
 <div id="ui"></div>
-<script src="phaser.min.js?v=s23f-1231000148"></script>
-<script src="sim.js?v=s23f-1231000148"></script>
-<script src="story.js?v=s23f-1231000148"></script>
-<script src="ui.js?v=s23f-1231000148"></script>
-<script src="wk_bori.js?v=s23f-1231000148"></script>
-<script async src="wk_cat.js?v=s23f-1231000148"></script>
-<script async src="wk_ham.js?v=s23f-1231000148"></script>
-<script async src="wk_cpcg.js?v=s23f-1231000148"></script>
-<script src="game.js?v=s23f-1231000148"></script>
+<script src="phaser.min.js?v=s23f-1231000215"></script>
+<script src="sim.js?v=s23f-1231000215"></script>
+<script src="story.js?v=s23f-1231000215"></script>
+<script src="ui.js?v=s23f-1231000215"></script>
+<script src="wk_bori.js?v=s23f-1231000215"></script>
+<script async src="wk_cat.js?v=s23f-1231000215"></script>
+<script async src="wk_ham.js?v=s23f-1231000215"></script>
+<script async src="wk_cpcg.js?v=s23f-1231000215"></script>
+<script src="game.js?v=s23f-1231000215"></script>
 </body>
 </html>
