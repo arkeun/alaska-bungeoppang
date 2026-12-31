@@ -141,7 +141,7 @@ const UI = {
   // ---------- render ----------
   html() {
     const p = this.popupTop(); let out = '';
-    if (this.inLodge()) out += this.lodgeBar() + '<button class="rb" style="left:' + (941 - 116) / 9.41 + '%;top:' + (240 + 10 + (window.ABF_SAFE || 0)) / ((1672 + (window.ABF_EXT || 0)) / 100) + '%" data-act="open" data-arg="settings"><span class="ic">⚙️</span><span class="lb">설정</span></button>'; else { out += this.rail() + this.speedBar() + this.factoryBar(); if (A.isEve(this.s) && !window.ABF_EVERUN) out += this.eveBanner(); }
+    if (this.inLodge()) out += this.lodgeBar() + '<button class="rb" style="left:' + (941 - 116) / 9.41 + '%;top:' + (240 + 10) / ((1672 + (window.ABF_EXT || 0)) / 100) + '%" data-act="open" data-arg="settings"><span class="ic">⚙️</span><span class="lb">설정</span></button>'; else { out += this.rail() + this.speedBar() + this.factoryBar(); if (A.isEve(this.s) && !window.ABF_EVERUN) out += this.eveBanner(); }
     if (!p && this.s.amHold && !this.inLodge()) { const sp = this.s.amHold, rest = this.s.roster.find(a => a.sp === sp && !A.assignedSlot(this.s, a.id));   // 수정19
       out += '<div class="holdban"><b>' + A.STAGE_NAME[sp] + ' 칸이 비었어요</b><br><small>' + A.SP_NAME[sp] + '가 한 마리는 있어야 문을 열 수 있어요.</small><br>' + (rest ? '<button class="pill go" data-act="open" data-arg="slot:' + sp + ':0">' + esc(rest.name) + ' 앉히기</button>' : '<button class="pill go" data-act="holdGo">알바숲에서 ' + A.SP_NAME[sp] + ' 데려오기</button>') + '</div>'; }
     if (p) {
@@ -249,7 +249,7 @@ const UI = {
     return '<div class="railshade" data-act="railTog"></div>' + tog + mk + (tut ? '<div class="tutlock">' + list + '</div>' : list);
   },
   speedBar() {
-    const s = this.s, HH = (1672 + (window.ABF_EXT || 0)) / 100, b = (x, act, html, on) => '<button class="spb' + (on ? ' on' : '') + '" style="left:' + x / 9.41 + '%;top:' + (28 + (window.ABF_SAFE || 0)) / HH + '%;width:' + 72 / 9.41 + '%;height:' + 64 / HH + '%" data-act="' + act + '">' + html + '</button>';
+    const s = this.s, HH = (1672 + (window.ABF_EXT || 0)) / 100, b = (x, act, html, on) => '<button class="spb' + (on ? ' on' : '') + '" style="left:' + x / 9.41 + '%;top:' + 28 / HH + '%;width:' + 72 / 9.41 + '%;height:' + 64 / HH + '%" data-act="' + act + '">' + html + '</button>';
     const ff = !s.paused && s.speed === 2;
     return b(766, 'pauseTog', s.paused ? '▶' : '⏸', s.paused) + b(842, 'ffTog', '<span class="ffi' + (ff ? ' two' : '') + '">' + (ff ? '▶▶' : '▶') + '</span>', ff);
   },
