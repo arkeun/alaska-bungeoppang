@@ -225,7 +225,7 @@ const UI = {
     return {
       shop: s.flour < 20 || s.fill[A.targetMenu(s)] < 20 || s.quests.some(q => q.npc === 'danmok' && !q.claimed && q.prog >= q.n),   // about to run out, or 단목's errand is done
       up: !!UI.upKey(s) && s.upSeen !== UI.upKey(s),   // only when a new upgrade became affordable since the last look
-      mission: (A.ST && s.st && (s.st.ready.length > 0 || s.st.offer.length > 0)) || s.quests.concat(s.daily ? s.daily.list : []).some(q => !q.claimed && q.prog >= q.n) || (s.daily && s.daily.list.length > 0 && !s.daily.bonus && A.dailyLeft(s) === 0),
+      mission: (A.ST && s.st && (s.st.ready.length > 0 || s.st.offer.length > 0)) || s.quests.some(q => !q.claimed && q.prog >= q.n),
       attend: A.canAttend(s, this.today()),
       news: s.news && s.news.t !== 'calm' && s.newsSeen !== s.day,
       market: s.quests.some(q => q.npc === 'hani' && !q.claimed && q.prog >= q.n) || !!(s.st && A.ST && s.st.ready.some(id => A.ST.Q[id] && A.ST.Q[id].who === 'hani')) || (s.market || []).some(c => c.free && !c.sold),
@@ -426,7 +426,7 @@ const UI = {
       return L.join('');
     },
     shop(s, p) {
-      const pb = A.priceBoard(s); const P = {}; pb.forEach(r => P[r.k] = r);
+      const pb = A.priceBoard(s); const P = {}; pb.forEach(r => P[r.k] = r); A.pxInit(s); pb.forEach(r => { const H = s.px[r.k] && s.px[r.k].hist, a = H && H[H.length - 1], b = H && H[H.length - 2]; r.pct = b && b.d === a.d - 1 ? Math.round((a.p - b.p) / b.p * 100) : 0; if (b) r.base = b.p; });   // 수정41
       const morn = p.arg === 'morning';
       const low = morn ? '어서 와! 오늘 쓸 만큼 챙겨 가.' : s.flour < 20 ? '밀가루가 얼마 안 남았어. 한 포대 챙겨 가.' : null;
       const L = [UI.head('눈송이마켓', 'danmok', low), '<div class="scroll">']; if (s.news && s.news.text) { s.newsSeen = s.day; }   // 수정19: 장바구니 소식은 여기 맨 위 띠로
@@ -440,11 +440,11 @@ const UI = {
       L.push('<button class="newsln" data-act="open" data-arg="news"><span>' + (NEWS_IC[s.news.t] || '📰') + '</span><b>' + esc(s.news.text) + '</b><i>시세 ›</i></button>');
       L.push('<div class="tiles">');
       const tile = (k, name, have, unit, price, act, one, five) => '<div class="tile">' + badge(P[k] ? P[k].pct : 0) + '<img class="ti ing" src="assets/ingicon/' + k + '.png?v=i2" alt=""><div class="tn">' + name + '</div><div class="ts">남은 양 ' + have + '개</div>' + (window.ABF_PLUS && window.ABF_PLUS.k === k ? '<div class="plusf">+' + window.ABF_PLUS.n + '개</div>' : '') +
-        '<div class="tb"><button data-act="' + act + '" data-arg="' + one + '">×1 🪙' + price + (P[k] && P[k].pct ? ' <s>' + P[k].base + '</s>' : '') + '</button><button class="alt" data-act="' + act + '" data-arg="' + five + '">×5 🪙' + price * 5 + (P[k] && P[k].pct ? ' <s>' + P[k].base * 5 + '</s>' : '') + '</button></div></div>';
+        '<div class="tb"><button data-act="' + act + '" data-arg="' + one + '">×1 🪙' + price + (P[k] && P[k].pct ? ' <s>' + P[k].base + '</s>' : '') + '</button><button class="alt" data-act="' + act + '" data-arg="' + five + '">×5 🪙' + price * 5 + '</button></div></div>';
       L.push(tile('flour', '밀가루', s.flour, '포대', A.flourPrice(s), 'buyFlour', '1', '5'));
       for (const m of A.MENUS) { if (!s.unlocked.includes(m.id)) continue; L.push(tile(m.id, m.fill, s.fill[m.id], '통', A.fillPrice(s, m.id), 'buyFill', m.id + ':1', m.id + ':5')); }
       const nxt = A.MENUS.find(m => !s.unlocked.includes(m.id));
-      if (nxt) L.push('<div class="tile done"><img class="ti ing" src="assets/ingicon/' + nxt.id + '.png?v=i2" alt=""><div class="tn">' + nxt.fill + '</div><div class="ts">' + nxt.name + '을 열면 팔아요</div><div class="tb"><button disabled>🔒 잠김</button></div></div>');
+      if (nxt && false) L.push('<div class="tile done"><img class="ti ing" src="assets/ingicon/' + nxt.id + '.png?v=i2" alt=""><div class="tn">' + nxt.fill + '</div><div class="ts">' + nxt.name + '을 열면 팔아요</div><div class="tb"><button disabled>🔒 잠김</button></div></div>');
       L.push('</div>');
       if (s.up.auto) L.push('<div class="card"><label class="tog"><input type="checkbox" data-act="autoBuy" ' + (s.autoBuy ? 'checked' : '') + '> 모자라면 알아서 1포대씩 사 두기</label></div>');
       else L.push('<div class="card"><small>🔧 강화에서 자동 구매를 사면 단목이 모자랄 때 알아서 챙겨 줘요.</small></div>');
@@ -453,20 +453,42 @@ const UI = {
       if (morn) L.push('<div class="row foot"><button class="pill go" data-act="back">☀️ 가게 문 열기</button></div>');
       return L.join('');
     },
-    news(s) {
-      const n = s.news, mm = n.menu ? A.MENU[n.menu] : null;
-      const line = { calm: '후후, 오늘은 조용해. 값은 다 평소 그대로야.', trend: mm ? mm.name + '이 잘 팔릴 날이야. 많이 구워 둬.' : '잘 팔리는 날이야.', promo: '축제라 붕어빵이 모두 조금 더 비싸게 팔려.',
-        short: mm ? mm.fill + '이 귀해. 사 둔 게 있으면 아껴 써.' : '재료가 귀해.', flourbad: '밀가루가 비싸. 오늘은 꼭 필요한 만큼만 사.', harvest: mm ? mm.fill + '가 싸! 지금 쟁여 두면 좋아.' : '재료가 싸.' }[n.t];
-      const L = [UI.head('장바구니 소식', 'nuri', line), '<div class="scroll">'];
+    news(s, p) {   // 수정41: 누리의 시세 분석
+      A.pxInit(s); const o = s.owl, K = A.PX_KEYS().filter(k => k === 'flour' || s.unlocked.includes(k)), NM = k => k === 'flour' ? '밀가루' : A.MENU[k].fill;
+      const ch = K.map(k => A.pxChange(s, k)), big = ch.some(x => Math.abs(x) >= 5);
+      const rec = o.rec.slice(-8), hits = rec.filter(x => x.hit).length;
+      const greet = o.asks >= 5 ? '또 왔구나, 단골 사장님! 부엉. 오늘은 조금 깎아 줄게.' : big ? '오늘 시장이 좀 출렁였어, 부엉. 궁금한 재료 있으면 물어봐.' : '시장이 조용하네, 부엉. 궁금한 재료 있으면 물어봐.';
+      const L = [UI.head('장바구니 소식', 'nuri', greet), '<div class="scroll">'];
       L.push(UI.evCards(s));
-      L.push('<div class="headl"><span class="hi">' + (NEWS_IC[n.t] || '📰') + '</span><div><b>' + esc(n.text) + '</b><br><small>' + 'DAY ' + s.day + ' 하루만 이래요. 내일 아침 새 소식이 와요.</small></div></div>');
-      L.push('<h3>재료 값 (1포대·1통)</h3><div class="tiles three">');
-      A.priceBoard(s).forEach(r => L.push('<div class="tile">' + badge(r.pct) + '<img class="ti ing" src="assets/ingicon/' + r.k + '.png?v=i2" alt=""><div class="tn">' + r.name + '</div><div class="ts">🪙 ' + r.now + (r.now !== r.base ? ' <s>' + r.base + '</s>' : '') + '</div></div>'));
-      L.push('</div><h3>붕어빵 판매가 (한 개, 품질 20%일 때)</h3><div class="tiles three">');
-      A.sellBoard(s).forEach(r => L.push('<div class="tile">' + badge(r.pct) + '<img class="ti fish" src="assets/fill/f_' + r.k + '_baked.png?v=f2" alt=""><div class="tn">' + r.name + '</div><div class="ts">🪙 ' + Math.round(r.base * (1 + r.pct / 100)) + (r.pct ? ' <s>' + r.base + '</s>' : '') + '</div></div>'));
-      L.push('</div>');
-            L.push('<div class="row"><button class="pill navb" data-act="replace" data-arg="shop">🛒 눈송이마켓에서 사기</button></div>');
-      L.push('</div>'); return L.join('');
+      L.push('<button class="newsln" data-act="noop"><span>' + (NEWS_IC[s.news.t] || '📰') + '</span><b>' + esc(s.news.text) + '</b></button>');
+      L.push('<div class="owlrec"><b>누리 예측 기록</b><span class="stamps">' + (rec.length ? rec.map(x => '<i class="' + (x.hit ? 'ok' : 'no') + '">' + (x.hit ? '✓' : '✗') + '</i>').join('') : '<small>아직 없어요</small>') + '</span>' + (rec.length ? '<small>' + rec.length + '번 중 ' + hits + '번 맞음</small>' : '') + '</div>');
+      K.forEach((k, n) => {
+        const c = ch[n], pr = A.pxPrice(s, k), q = o.q[k], cost = A.owlCost(s, k), H = s.px[k].hist.slice(-7);
+        const mn = Math.min.apply(null, H.map(h => h.p)), mx = Math.max.apply(null, H.map(h => h.p)), sp = H.length > 1 ? H.map((h, i) => (i * 60 / (H.length - 1)).toFixed(1) + ',' + (18 - (mx > mn ? (h.p - mn) / (mx - mn) * 14 : 7)).toFixed(1)).join(' ') : '';
+        const say = q ? (q.sure ? '확실해, 부엉! ' : '음… 반반이야. ') + '내일은 ' + (q.dir > 0 ? '조금 오를 것 같아' + (q.pct ? ' (+' + Math.abs(q.pct) + '%쯤)' : '') : q.dir < 0 ? '조금 내릴 것 같아' + (q.pct ? ' (-' + Math.abs(q.pct) + '%쯤)' : '') : '거의 그대로일 것 같아') + '. 며칠 동안은 ' + (q.trend > 0 ? '오르는 쪽' : q.trend < 0 ? '내리는 쪽' : '비슷한 쪽') + '이야.' + (q.warm ? ' 단골이니까 특별히 말해 주는 거야!' : '') : '';
+        L.push('<div class="pxrow" data-act="open" data-arg="pxChart:' + k + '"><img src="assets/ingicon/' + k + '.png?v=i2" alt=""><div class="pxm"><b>' + NM(k) + '</b><span>🪙' + pr + ' <em class="' + (c > 0 ? 'up' : c < 0 ? 'dn' : '') + '">' + (c > 0 ? '▲' + c + '%' : c < 0 ? '▼' + (-c) + '%' : '그대로') + '</em></span></div>' +
+          (sp ? '<svg class="spk" viewBox="-2 0 64 20"><polyline points="' + sp + '" fill="none" stroke="#8a5a32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') +
+          (q ? '<span class="asked ' + (q.sure ? 'sure' : 'meh') + '">' + (q.sure ? '확실' : '반반') + '</span>' : '<button class="mini go" data-act="owlAsk" data-arg="' + k + '">' + (o.half[k] === s.day ? '반값 🪙' : '물어보기 🪙') + cost + '</button>') + '</div>' +
+          (o.half[k] === s.day && !q ? '<p class="owlsay">어제는… 내 안경이 흐렸나 봐. 오늘 ' + NM(k) + '은 반값에 봐 줄게.</p>' : '') + (q ? '<p class="owlsay">' + say + '</p>' : ''));
+      });
+      L.push('<p class="hint">재료를 누르면 지금까지 값 흐름을 볼 수 있어요. 누리 예측은 가끔 틀려요.</p>');
+      L.push('<div class="row"><button class="pill navb" data-act="replace" data-arg="shop">🛒 눈송이마켓에서 사기</button></div></div>');
+      return L.join('');
+    },
+    pxChart(s, p) {   // 수정41: 값 흐름 쪽지
+      A.pxInit(s); const k = p.arg, NM = k === 'flour' ? '밀가루' : A.MENU[k].fill, H = s.px[k].hist.slice(-14), q = s.owl.q[k];
+      const W = 300, Hh = 150, pad = 18, ps = H.map(h => h.p), fut = q ? [ps[ps.length - 1] * (1 + (q.pct || q.dir * 4) / 100)] : [], all = ps.concat(fut);
+      const mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), n = H.length + fut.length, X = i => pad + (n > 1 ? i * (W - 2 * pad) / (n - 1) : (W - 2 * pad) / 2), Y = v => Hh - pad - (mx > mn ? (v - mn) / (mx - mn) : 0.5) * (Hh - 2 * pad - 14);
+      const pts = ps.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' '), last = ps.length - 1, c = A.pxChange(s, k), col = c > 0 ? '#d9534f' : c < 0 ? '#3b7dd8' : '#8a5a32';
+      let svg = '<svg class="pxsvg" viewBox="0 0 ' + W + ' ' + Hh + '"><polyline points="' + pts + '" fill="none" stroke="#8a5a32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';
+      ps.forEach((v, i) => { if (i < last) svg += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.2" fill="#c89a63"/>'; });
+      if (fut.length) svg += '<polyline points="' + X(last).toFixed(1) + ',' + Y(ps[last]).toFixed(1) + ' ' + X(last + 1).toFixed(1) + ',' + Y(fut[0]).toFixed(1) + '" fill="none" stroke="#b08a5e" stroke-width="3.5" stroke-dasharray="6 6" stroke-linecap="round"/><text x="' + X(last + 1).toFixed(1) + '" y="' + (Y(fut[0]) - 10).toFixed(1) + '" text-anchor="middle" class="pxt">🦉?</text>';
+      svg += '<circle cx="' + X(last).toFixed(1) + '" cy="' + Y(ps[last]).toFixed(1) + '" r="8" fill="' + col + '" stroke="#fff" stroke-width="3"/></svg>';
+      const L = [UI.head(NM + ' 값 흐름', 'nuri', H.length < 3 ? '아직 기록이 얼마 없어. 며칠 지나면 흐름이 보일 거야, 부엉.' : c > 0 ? '어제보다 ' + c + '% 올랐어.' : c < 0 ? '어제보다 ' + (-c) + '% 내렸어.' : '어제랑 같은 값이야.')];
+      L.push('<div class="pxnote"><span class="pin">📌</span><div class="pxhd"><img src="assets/ingicon/' + k + '.png?v=i2" alt=""><b>' + NM + '</b><span>오늘 🪙' + ps[last] + '</span></div>' + svg +
+        '<div class="pxft"><span>DAY ' + H[0].d + '</span><span>가장 쌀 때 🪙' + Math.min.apply(null, ps) + ' · 비쌀 때 🪙' + Math.max.apply(null, ps) + '</span><span>오늘</span></div>' + (q ? '<small class="pxq">점선은 누리가 본 내일이에요.</small>' : '') + '</div>');
+      L.push('<div class="row"><button class="pill" data-act="back">돌아가기</button></div>');
+      return L.join('');
     },
     ads(s) {
       return [UI.head('광고사무소', 'nuri', '손님을 더 부르고 싶으면 말해요. 광고는 제가 낼게요!'), '<div class="scroll">', UI.adBlock(s).replace('<h3>손님 · 광고</h3>', ''), '</div>'].join('');
@@ -732,9 +754,9 @@ const UI = {
     missions(s, p) {
       const ST = A.ST, L = [UI.head('퀘스트')];
       const nr = ST ? ST.st(s).ready.length : 0;
-      if (!p.tab || p.tab === 'story' || p.tab === 'req') p.tab = 'quest';
+      if (!p.tab || p.tab === 'story' || p.tab === 'req' || p.tab === 'today') p.tab = 'quest';   // 수정41: 오늘 페이지 없앰
       const qN = UI.qCount(s);
-      L.push(UI.tabs(p, [['quest', '퀘스트' + (qN ? ' 🔴' : '')], ['today', '오늘'], ['att', '출석' + (A.canAttend(s, UI.today()) ? ' 🔴' : '')], ['ach', '업적']]));
+      L.push(UI.tabs(p, [['quest', '퀘스트' + (qN ? ' 🔴' : '')], ['att', '출석' + (A.canAttend(s, UI.today()) ? ' 🔴' : '')], ['ach', '업적']]));
       const tab = p.tab;
       if (tab === 'quest') return L.join('') + UI.questList(s);
       if (ST && (tab === 'story' || tab === 'req' || tab === 'ach')) {
@@ -958,6 +980,8 @@ const UI = {
         if (name === 'tmRest') { A.sendRest(s, arg); t.sel = null; say('꼬리하우스에 쉬러 갔어요.'); this.render(); return; }
         if (name === 'tmPick') { if (t.seat != null && t.seat < s.open[sp]) put(arg, t.seat); else t.sel = t.sel === arg ? null : arg; this.render(); return; }
         const i = +arg; if (t.sel) put(t.sel, i); else t.seat = t.seat === i ? null : i; this.render(); return; }
+      case 'owlAsk': { const r2 = A.owlAsk(s, arg); if (!r2.ok) say(r2.why); else this.sfx('coin'); this.render(); return; }   // 수정41
+      case 'noop': return;
       case 'subTab': { const t = this.popupTop(); if (t) { t.sub = arg; this.render(); } return; }
       case 'tab': { const t = this.popupTop(); if (t) { t.tab = arg; this.react = null; this.react2('tab', arg); this.render(); } return; }
       case 'pause': s.paused = true; break;

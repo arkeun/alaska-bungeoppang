@@ -239,9 +239,43 @@ function animal(s, id) { return s.roster.find(a => a.id === id) || null; }
 function assignedSlot(s, id) { for (const sp of SPECIES) { const i = s.slots[sp].indexOf(id); if (i >= 0) return { sp, i }; } return null; }
 
 // ---------- prices ----------
-function flourPrice(s) { return Math.round(CFG.FLOUR_PRICE * (s.news && s.news.t === 'flourbad' ? 1.6 : 1)); }
+function flourPrice(s) { return Math.round(CFG.FLOUR_PRICE * (s.news && s.news.t === 'flourbad' ? 1.6 : 1) * pxMul(s, 'flour')); }
+// ---------- 수정41: 재료값 흐름과 누리의 예측 ----------
+const PX_KEYS = () => ['flour'].concat(MENUS.map(m => m.id));
+function pxMul(s, k) { return s.px && s.px[k] ? s.px[k].m : 1; }
+function pxStep(r, m) { return Math.max(0.72, Math.min(1.4, m + 0.3 * (1 - m) + (r() - 0.5) * 0.18)); }   // 제자리로 돌아오려는 흔들림
+function pxPrice(s, k) { return k === 'flour' ? flourPrice(s) : fillPrice(s, k); }
+function pxInit(s, d0) {
+  if (!s.px) s.px = {}; const r = () => rngOf(s);
+  for (const k of PX_KEYS()) { if (s.px[k]) continue; const P = s.px[k] = { m: 1, plan: [], hist: [] }; let x = 1; for (let i = 0; i < 3; i++) { x = pxStep(r, x); P.plan.push(Math.round(x * 1000) / 1000); } P.hist.push({ d: d0 === undefined ? s.day : d0, p: pxPrice(s, k) }); }
+  if (!s.owl) s.owl = { asks: 0, rec: [], pend: [], q: {}, half: {} };
+  return s.px;
+}
+function pxDay(s) {   // 새 날 아침: 계획대로 값이 바뀌고, 어제 예측을 채점해요
+  pxInit(s, s.day - 1); const r = () => rngOf(s);
+  for (const k of PX_KEYS()) { const P = s.px[k]; P.m = P.plan.length ? P.plan.shift() : pxStep(r, P.m); P.plan.push(Math.round(pxStep(r, P.plan.length ? P.plan[P.plan.length - 1] : P.m) * 1000) / 1000);
+    P.hist.push({ d: s.day, p: pxPrice(s, k) }); if (P.hist.length > 30) P.hist.splice(0, P.hist.length - 30); }
+  const o = s.owl; o.q = {};
+  o.pend = o.pend.filter(x => { if (x.day !== s.day) return x.day > s.day; const H = s.px[x.k].hist, a = H[H.length - 1], b = H[H.length - 2]; const ch = b ? (a.p - b.p) / b.p : 0, dir = ch > 0.02 ? 1 : ch < -0.02 ? -1 : 0, hit = dir === x.dir;
+    o.rec.push({ k: x.k, hit, day: s.day }); if (o.rec.length > 10) o.rec.shift(); if (!hit) o.half[x.k] = s.day; return false; });
+}
+function pxChange(s, k) { pxInit(s); const H = s.px[k].hist, a = H[H.length - 1], b = H[H.length - 2]; return b && b.d === a.d - 1 ? Math.round((a.p - b.p) / b.p * 100) : 0; }
+function owlCost(s, k) { pxInit(s); let c = 12; if (s.owl.half[k] === s.day) c = 6; if (s.owl.asks >= 5) c = Math.round(c * 0.8); return c; }
+function owlAsk(s, k) {
+  pxInit(s); const o = s.owl; if (o.q[k]) return { ok: false, why: '오늘은 벌써 물어봤어요.' };
+  const cost = owlCost(s, k); if (s.coins < cost) return { ok: false, why: '코인이 모자라요.' };
+  s.coins -= cost; spendLog(s, 'owl', cost); o.asks++;
+  const P = s.px[k], r = () => rngOf(s), sure = r() < 0.6, d1 = (P.plan[0] - P.m) / P.m, d3 = (P.plan[2] - P.m) / P.m;
+  const dirOf = d => d > 0.02 ? 1 : d < -0.02 ? -1 : 0, other = d => { const L = [1, 0, -1].filter(x => x !== d); return L[Math.floor(r() * L.length)]; };
+  const ok1 = r() < (sure ? 0.85 : 0.55), ok3 = r() < (sure ? 0.75 : 0.5);
+  const t1 = dirOf(d1), t3 = dirOf(d3), dir = ok1 ? t1 : other(t1), trend = ok3 ? t3 : other(t3);
+  const pct = ok1 ? Math.round(d1 * 100) : dir === 0 ? 0 : dir * (3 + Math.floor(r() * 8));
+  const q = o.q[k] = { day: s.day, dir, pct, trend, sure, cost, warm: o.asks > 5 };
+  o.pend.push({ k, day: s.day + 1, dir }); return { ok: true, q };
+}
+
 function fillPrice(s, m) {
-  let k = 1; if (s.news && s.news.menu === m) { if (s.news.t === 'short') k = 1.5; if (s.news.t === 'harvest') k = 0.7; }
+  let k = pxMul(s, m);   // 수정41: 날마다 오르내림 if (s.news && s.news.menu === m) { if (s.news.t === 'short') k = 1.5; if (s.news.t === 'harvest') k = 0.7; }
   return Math.round(MENU[m].fillCost * CFG.FILL_BAG * k);
 }
 function sellPrice(s, item, corgiAnimal) {
@@ -1140,6 +1174,7 @@ function endDay(s) {
   const prev = s.day, td = s.today && s.today.day === prev ? s.today : { sold: 0, earned: 0 };
   s.day++; s.stats.days++;
   s.news = rollNews(() => rngOf(s), s.unlocked);
+  pxDay(s);   // 수정41
   refreshMarket(s); makeQuests(s); makeDaily(s);
   s.log.unshift({ day: prev, wages, left, gone, sold: td.sold, earned: td.earned, cust: td.cust || 0, miss: td.miss || 0, dough: td.dough || 0, donated: td.donated || 0, cleared: td.cleared || 0 });
   s.today = newToday(s.day); s.today.c0 = s.coins;
@@ -1185,7 +1220,7 @@ function josa(w, t) { w = String(w); const c = w.charCodeAt(w.length - 1); const
 const API = { applyExp, payEve, spendLog, growCap, GROW_G, cycleParts, packSlots, freeSlot, freeHire, starsOf, shopStars, handK, rngOf, questTick, markReview: s => questTick(s, 'review', {}), REGS, ensureRegs, regDef, regFav, baseOf, STAT_GROW, BOND_MAX, SKILL_MAX, pet, adLeft, adReward, LEAGUES, ranking, myRank, dayReviews, ensureSys, likeRate, josa, blankHold, CFG, UP_NAME, UP_DESC, upMult, upCost, upgrade, makeDaily, dailyLeft, claimDailyBonus, canAttend, attend, SPECIES, SP_NAME, STAGE_NAME, SPEC_NAME, NEXT, MENUS, MENU, LOOKS, NAMES, SKILLS, GRADE_NAME, FKINDS, FKIND_NAME, FBASE, FTIER_NAME, FGEAR,
   dayPayOf, viaAlba, wageOf, charDef, tasteOf, tasteMult, scOf, furn, newGame, step, tutOn, tutMarket, sell, hire, dismiss, jobDays, jobNeed, canStay, stayFee, makeStaff, directFee, directStaff, makeStaffMkt, assign, unassign, openSlot, buyFlour, buyFill, buyFurn, unlockMenu, setMenu, careAll,
   claimQuest, targetMenu, currentOrder, ordersDone, animal, assignedSlot, speedMult, speedTier, itemTime, boosted, sweaty, tapOn, cheer, pickSpark, rushPrice, rushBuy, shortage, buyAuto, eveCap, eveUsers, setEve, eveSpot, claimBonus, qualityChance, expNeed, flourPrice, fillPrice, sellPrice,
-  restingByKind, demoFull, wantLeft, isEve, custRate, custParts, buyAd, flyerLeft, paperOn, donate, clearance, clearPrice, upgradeShelf, endWork, arrived, clock, wagesDue, priceBoard, sellBoard, skipToMorning, sendRest, serialize, deserialize, endDay, refreshMarket, newOrders };
+  pxInit, pxDay, pxChange, pxMul, pxPrice, owlCost, owlAsk, PX_KEYS, restingByKind, demoFull, wantLeft, isEve, custRate, custParts, buyAd, flyerLeft, paperOn, donate, clearance, clearPrice, upgradeShelf, endWork, arrived, clock, wagesDue, priceBoard, sellBoard, skipToMorning, sendRest, serialize, deserialize, endDay, refreshMarket, newOrders };
 API.eveQ = eveQ; API.syncShelf = syncShelf; API.starK = starK; API.fatSlow = fatSlow; API.priceK = priceK; API.wageOf = wageOf; API.cycleTime = cycleTime;
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.ABF = API;
 })(typeof window !== 'undefined' ? window : globalThis);
