@@ -1155,7 +1155,7 @@ class Factory extends Phaser.Scene {
       x += w + GAP; });
     if (window.ABF_MENUY !== Y1 + EX || window.ABF_MENUW !== TOGW) { window.ABF_MENUW = TOGW; window.ABF_MENUX = RX - TOGW; window.ABF_MENUY = Y1 + EX; window.ABF_MENUH = H1; if (UI.syncTog) UI.syncTog(); }
     if (!this.mCells) this.mCells = [['team', '🐾', '영업관리']].map(([k, ic, lb]) => { const t = this.add.text(0, 0, ic + ' ' + lb, { fontFamily: FONT, fontSize: FS1 + 'px', fontStyle: '900', color: '#54301e' }).setOrigin(0, 0.5).setDepth(61); const z = this.add.zone(0, 0, 10, 10).setOrigin(0).setDepth(72).setInteractive({ useHandCursor: true }); z.on('pointerup', () => { SND.init(); UI.open('panel', k); }); return { k, t, z }; });
-    { const TY = (EX ? -EX : 0) + 30, TH = 60, RE = 758, G2 = 6, LE = this.tDay ? this.tDay.x + this.tDay.width + 10 : 330; let fs = Math.round(FS1 * k1), noIc = false, ws;
+    { const TY = (EX ? -EX : 0) + 30 + SAFE_T, TH = 60, RE = 758, G2 = 6, LE = this.tDay ? this.tDay.x + this.tDay.width + 10 : 330; let fs = Math.round(FS1 * k1), noIc = false, ws;
       const lab = c => (noIc ? '' : '🐾 ') + '영업관리';   // 수정40
       for (;;) { this.mCells.forEach(c => c.t.setText(lab(c)).setFontSize(fs)); ws = this.mCells.map(c => c.t.width + 20); if (RE - (ws.reduce((a, b) => a + b, 0) + G2 * (ws.length - 1)) >= LE || (noIc && fs <= 24)) break; if (fs > 30) fs -= 1; else if (!noIc) { noIc = true; fs = Math.round(FS1 * k1); } else fs -= 2; }
       x = RE - (ws.reduce((a, b) => a + b, 0) + G2 * (ws.length - 1)); this.tbX = x; this.topFit = { fs, noIc };
