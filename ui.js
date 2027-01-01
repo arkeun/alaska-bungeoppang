@@ -13,7 +13,7 @@ const NPC = {
 };
 const FICON = { flour: '🌾', pat: '🫘', chou: '🍮', goguma: '🍠', pumpkin: '🎃', cheese: '🧀', apple: '🍎' };
 const NEWS_IC = { calm: '❄️', trend: '🔥', promo: '🎉', short: '📦', flourbad: '⛈️', harvest: '🧺' };
-const badge = pct => pct > 0 ? '<span class="badge up">▲ ' + pct + '%</span>' : pct < 0 ? '<span class="badge dn">▼ ' + (-pct) + '%</span>' : '<span class="badge">평소</span>';
+const badge = pct => pct > 0 ? '<span class="badge up">▲ ' + pct + '%</span>' : pct < 0 ? '<span class="badge dn">▼ ' + (-pct) + '%</span>' : '';   // 수정40: '평소' 글자 없앰
 const stat = (ic, label, v) => '<span class="chip">' + ic + ' ' + label + ' ' + v + '</span>';
 // 능력치는 한 줄에 하나씩 막대로, 스킬은 그 밑에 목록으로 (카이로소프트 게임의 직원 능력치 화면처럼)
 const STAT_MAX = 310;
@@ -75,7 +75,7 @@ const ladImg = a => (a && !a.own && a.sp && a.idx != null && NEWLAD[a.sp + a.idx
 const ladImg0 = a => (a && (a.sp === 'corgi' || a.sp === 'capy') && a.grade) ? 'assets/lad2/' + a.sp + '_' + Math.min(5, a.grade) + '.webp?v=d3' : (a && a.sp === 'ham' && a.grade) ? 'assets/lad2/ham_' + Math.min(5, a.grade) + '.webp?v=h1' : (a && a.sp === 'cat' && a.grade) ? (a.own ? 'assets/lad/cat_1.webp?v=b2' : 'assets/lad2/cat_' + Math.min(5, a.grade) + '.webp?v=g1') : (a && a.sp && a.grade && LAD_SP.includes(a.sp)) ? 'assets/lad/' + a.sp + '_' + a.grade + '.webp?v=s19' : actorImg(a.look);
 const coin = n => '<b class="coin">' + Math.round(n).toLocaleString() + '</b>';
 const bar = (v, cls) => '<span class="meter ' + (cls || '') + '"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></span>';
-const SMALL = ['dismiss', 'reset', 'endwork'];
+const SMALL = ['dismiss', 'reset', 'endwork', 'hireFull'];
 const EVE_IC = { bed: '🛏️', food: '🍽️', play: '🧶', train: '💪' };
 const NIGHT = ['evening'];
 const stars = g => '<span class="gtag g' + g + '">' + A.GRADE_NAME[g] + '</span>';   // 수정19: 별 대신 등급 글자
@@ -123,7 +123,7 @@ const UI = {
   house() { const t = this.nav.slice().reverse().find(e => e.kind === 'room'); return t ? t.view : this.inLodge() ? (this.curHouse || 'cat') : null; },
   // 첫날 튜토리얼 중에는 알바숲(과 가게 이름, 설정)만 열려요
   tutBlock(view) {
-    if (!A.tutOn(this.s) || ['market', 'cand', 'nameShop', 'settings', 'reset', 'help'].includes(view)) return false;
+    if (!A.tutOn(this.s) || ['market', 'cand', 'nameShop', 'settings', 'reset', 'help', 'shopTab'].includes(view)) return false;
     this.toast(this.s.tut < 3 ? '먼저 알바숲에서 친구들을 데려와요!' : '첫 붕어빵이 나오면 가게 문이 열려요!'); return true;
   },
   goLodge() { if (this.tutBlock('lodge')) return; if (this.inLodge()) return; this.curHouse = 'cat'; this.push({ kind: 'scene', view: 'lodge' }); if (this.hooks.scene) this.hooks.scene('lodge'); },
@@ -242,16 +242,17 @@ const UI = {
     const d = this.oneDot(this.dots()), E = window.ABF_EXT || 0, HH = (1672 + E) / 100, open = !!this.railOpen, tut = A.tutOn(this.s);
     const X = (941 - 8 - 108) / 9.41, Y = y => (y - 54 + 64 + E) / HH;
     const b = (key, arg, ic, label, y) => '<button class="rb" style="left:' + X + '%;top:' + Y(y) + '%" data-act="open" data-arg="' + arg + '"' + (key ? ' data-dot="' + key + '"' : '') + '><span class="ic">' + ic + '</span><span class="lb">' + label + '</span>' + (key && d[key] ? '<i class="rd"></i>' : '') + '</button>';
-    const anyDot = ['market', 'shop', 'up', 'mission'].some(k => d[k]);
+    const anyDot = ['up', 'mission'].some(k => d[k]);
     const tog = '<button class="rb rtog' + (open ? ' on' : '') + '" style="' + this.togStyle() + '" data-act="railTog"><span class="ic">' + (open ? '✕' : '☰') + '</span>' + (!open && anyDot ? '<i class="rd"></i>' : '') + '</button>';
     if (!open) return tog;
-    const mk = b('market', 'market', '🌲', '알바숲', 227), list = b('', 'panel:pets', '🐾', '고용 현황', 339) + b('', 'panel:menu', '🐟', '맛 메뉴', 451) + b('shop', 'shop', '🛒', '눈송이마켓', 563) + b('mission', 'missions', '📋', '퀘스트', 675) + b('up', 'upgrade', '🔧', '꾸미기', 787) + b('', 'ads', '📣', '광고사무소', 899) + b('', 'settings', '⚙️', '설정', 1011);
+    const ty = (window.ABF_MENUY != null ? window.ABF_MENUY : 130 + E) + (window.ABF_MENUH || 75) + 14, b2 = (key, arg, ic, label, k) => b(key, arg, ic, label, 0).replace(/top:[^%]*%/, 'top:' + (ty + k * 112) / HH + '%');   // 수정39: ☰ 바로 밑부터
+    const mk = '', list = b2('', 'panel:team', '🐾', '영업관리', 0) + b2('mission', 'missions', '📋', '퀘스트', 1) + b2('up', 'upgrade', '🔧', '꾸미기', 2) + b2('', 'settings', '⚙️', '설정', 3);   // 수정39: 알바숲·눈송이마켓·광고는 상점으로, 맛 메뉴는 없앰
     return '<div class="railshade" data-act="railTog"></div>' + tog + mk + (tut ? '<div class="tutlock">' + list + '</div>' : list);
   },
   speedBar() {
     const s = this.s, HH = (1672 + (window.ABF_EXT || 0)) / 100, b = (x, act, html, on) => '<button class="spb' + (on ? ' on' : '') + '" style="left:' + x / 9.41 + '%;top:' + (28 + (window.ABF_SAFE || 0)) / HH + '%;width:' + 72 / 9.41 + '%;height:' + 64 / HH + '%" data-act="' + act + '">' + html + '</button>';
     const ff = !s.paused && s.speed === 2;
-    return b(766, 'pauseTog', s.paused ? '▶' : '⏸', s.paused) + b(842, 'ffTog', '<span class="ffi' + (ff ? ' two' : '') + '">' + (ff ? '▶▶' : '▶') + '</span>', ff);
+    return b(766, 'pauseTog', '<span class="spi">' + (s.paused ? '▶' : '❚❚') + '</span>', s.paused) + b(842, 'ffTog', '<span class="spx">' + (ff ? 'x2' : 'x1') + '</span>', ff);   // 수정39: 빠르기는 x1/x2 글자, 정지는 같은 모양
   },
   eveBanner() {
     return '<div class="eveban" style="bottom:' + (window.ABF_BT ? (100 - (window.ABF_BT + (window.ABF_TOP || 0)) / ((1672 + (window.ABF_EXT || 0)) / 100) + 1.2).toFixed(1) + '%' : '') + '"><span class="mi">🌙</span><div class="t">저녁 시간 · <span class="clk">' + A.clock(this.s) + '</span><br><small>' + (function (s) { let n = 0; ['ham', 'capy', 'corgi'].forEach(sp => { n += (s.queue[sp] || []).length + (s.hold[sp] || []).reduce((a, h) => a + (h ? h.length : 0), 0); }); n += (s.toShelf || []).length; return n ? '동물마다 할 일을 골라요. 벨트 위 ' + n + '개는 내일 이어서 만들어요.' : '동물마다 할 일을 골라요. 오후 9시에 아침이 와요.'; })(this.s) + '</small></div>' +
@@ -322,9 +323,9 @@ const UI = {
   views: {
     panel(s, p) {
       const L = [];
-      if (!p.tab && p.arg) p.tab = p.arg; if (!['pets', 'crew', 'menu'].includes(p.tab)) p.tab = 'crew';
+      if (!p.tab && p.arg) p.tab = p.arg; p.tab = 'team';   // 수정40: 고용 현황·자리는 영업관리 하나로   // 수정39: 맛 메뉴 없앰
       const tab = p.tab, SUB = tab === 'pets' ? (p.sub === 'staff' ? 'staff' : 'alba') : null; let shown = 0;
-      L.push(UI.head(tab === 'menu' ? '메뉴' : tab === 'pets' ? '고용 현황' : '자리'));
+      L.push(UI.head(tab === 'team' ? '영업관리' : tab === 'pets' ? '고용 현황' : '자리'));
       const PF = a => SUB === 'alba' ? !!a.day : !a.day;
       if (SUB) { const cnt = sp => s.roster.filter(a => a.sp === sp && PF(a)).length;
         L.push('<div class="tabs seg">' + [['alba', '알바'], ['staff', '직원']].map(([k, l]) => '<button class="' + (k === SUB ? 'on' : '') + '" data-act="subTab" data-arg="' + k + '">' + l + ' ' + s.roster.filter(a => k === 'alba' ? a.day : !a.day).length + '</button>').join('') + '</div>');
@@ -372,6 +373,26 @@ const UI = {
         }
       }
       if (SUB) { if (!shown) L.push('<p class="big">' + (SUB === 'alba' ? '오늘 일하는 알바가 없어요.' : '아직 직원이 없어요.') + '</p>'); L.push('<div class="row"><button class="pill navb" data-act="open" data-arg="market">🌲 알바숲 가기</button></div>'); }
+      if (tab === 'team') {   // 수정40: 영업관리
+        const sp = A.SPECIES.includes(p.sp) ? p.sp : 'cat'; p.sp = sp;
+        const seated = sp2 => s.slots[sp2].filter((id, i) => id && i < s.open[sp2]).length;
+        L.push('<div class="tabs spt">' + A.SPECIES.map(x => '<button class="' + (x === sp ? 'on' : '') + '" data-act="msp" data-arg="' + x + '"><b>' + A.SP_NAME[x] + '</b><small>' + seated(x) + '/' + s.open[x] + '자리</small>' + (s.roster.some(a => a.sp === x && a.day && A.canStay(s, a)) ? '<i class="rd"></i>' : '') + '</button>').join('') + '</div>');
+        const selA = p.sel ? A.animal(s, p.sel) : null, sel = selA && selA.sp === sp ? selA : null; if (!sel) p.sel = null;
+        const cells = []; for (let i = 0; i < A.CFG.SLOT_MAX[sp]; i++) {
+          if (i >= s.open[sp]) { cells.push('<button class="tseat lock" data-act="open" data-arg="slot:' + sp + ':' + i + '"><span class="tnum">' + (i + 1) + '</span><span class="tlk">🔒</span><small>' + (i === s.open[sp] ? '늘리기 ' + coin(A.CFG.SLOT_COST[sp][i]) : '잠김') + '</small></button>'); continue; }
+          const id = s.slots[sp][i], a = id ? A.animal(s, id) : null, zz = a && s.work[sp][i] && s.work[sp][i].sleep;
+          cells.push('<button class="tseat' + (a ? ' full' : '') + (p.seat === i ? ' sel' : '') + (p.popAt === i && Date.now() - (p.popT || 0) < 900 ? ' pop' : '') + (sel ? ' aim' : '') + '" data-act="tmSeat" data-arg="' + i + '"><span class="tnum">' + (i + 1) + '</span>' + (a ? '<img src="' + ladImg(a) + '" alt=""><small>' + esc(a.name) + (zz ? ' 💤' : '') + '</small>' : '<span class="temp">빈자리</span>') + '</button>');
+        }
+        L.push('<div class="tseats">' + cells.join('') + '</div>');
+        L.push('<p class="hint thint">' + (sel ? '<b>' + esc(sel.name) + '</b>' + (A.assignedSlot(s, sel.id) ? ' (' + (A.assignedSlot(s, sel.id).i + 1) + '번 자리)' : '') + ' · 앉힐 자리 번호를 눌러요' + (A.assignedSlot(s, sel.id) ? ' <button class="mini" data-act="tmRest" data-arg="' + sel.id + '">쉬게 하기</button>' : '') : p.seat != null ? (p.seat + 1) + '번 자리에 앉힐 친구를 눌러요' : '친구를 눌러 고르고, 자리 번호를 눌러요') + '</p>');
+        const card = a => { const at = A.assignedSlot(s, a.id), stay = a.day && A.canStay(s, a);
+          return '<div class="tcard' + (p.sel === a.id ? ' sel' : '') + (at ? ' on' : '') + '" data-act="tmPick" data-arg="' + a.id + '"><span class="badge g' + a.grade + '">' + A.GRADE_NAME[a.grade] + '</span>' + (at ? '<span class="tat">' + (at.i + 1) + '번</span>' : '') + '<img src="' + ladImg(a) + '" alt=""><b>' + esc(a.name) + '</b><small>Lv' + a.lvl + ' · ' + (a.own ? '내 고양이' : a.day ? (a.pay === 0 ? '오늘 무료' : '일당 ' + (a.pay != null ? a.pay : A.CFG.JOB.DAY_PAY[a.grade])) : '급여 ' + a.wage) + '</small><i class="tft"><em style="width:' + Math.round(Math.min(100, a.fatigue)) + '%" class="' + (a.fatigue > 80 ? 'bad' : '') + '"></em></i><span class="tbtn">' + (stay ? '<button class="mini go" data-act="open" data-arg="market:staff">직원 제안</button>' : '<button class="mini" data-act="open" data-arg="card:' + a.id + '">관리</button>') + '</span></div>'; };
+        const mine = s.roster.filter(a => a.sp === sp).sort((x, y) => (y.own ? 1 : 0) - (x.own ? 1 : 0) || y.grade - x.grade || (y.lvl || 1) - (x.lvl || 1));
+        const staff = mine.filter(a => !a.day), alba = mine.filter(a => a.day);
+        L.push('<h3>직원 <small>' + staff.length + '마리</small></h3>' + (staff.length ? '<div class="tgrid">' + staff.map(card).join('') + '</div>' : '<p class="hint">' + A.SP_NAME[sp] + ' 직원이 아직 없어요.</p>'));
+        L.push('<h3>알바 <small>' + alba.length + '마리 · 오늘만</small></h3>' + (alba.length ? '<div class="tgrid">' + alba.map(card).join('') + '</div>' : '<p class="hint">오늘 일하는 ' + A.SP_NAME[sp] + ' 알바가 없어요.</p>'));
+        L.push('<div class="row"><button class="pill navb" data-act="open" data-arg="market">🌲 알바숲 가기</button></div>');
+      }
       if (tab === 'crew') {
         for (const sp of A.SPECIES) {
           L.push('<h3>' + A.STAGE_NAME[sp] + ' · ' + A.SP_NAME[sp] + '</h3>');
@@ -407,19 +428,19 @@ const UI = {
     shop(s, p) {
       const pb = A.priceBoard(s); const P = {}; pb.forEach(r => P[r.k] = r);
       const morn = p.arg === 'morning';
-      const low = morn ? '아침 장보기구나. 오늘 쓸 만큼 챙겨 가.' : s.flour < 20 ? '밀가루가 ' + s.flour + '개분 남았어. 한 포대 챙겨 가.' : null;
-      const L = [UI.head(morn ? '아침 장보기' : '눈송이마켓', 'danmok', low), '<div class="scroll">']; if (s.news && s.news.text) { s.newsSeen = s.day; }   // 수정19: 장바구니 소식은 여기 맨 위 띠로
+      const low = morn ? '어서 와! 오늘 쓸 만큼 챙겨 가.' : s.flour < 20 ? '밀가루가 얼마 안 남았어. 한 포대 챙겨 가.' : null;
+      const L = [UI.head('눈송이마켓', 'danmok', low), '<div class="scroll">']; if (s.news && s.news.text) { s.newsSeen = s.day; }   // 수정19: 장바구니 소식은 여기 맨 위 띠로
       if (morn) {
         const y = s.log[0], tm = A.targetMenu(s);
         const mo = UI.morn && UI.morn.day === s.day ? UI.morn : null;
         if (mo) mo.told = 1;
-        L.push('<div class="card morn"><b>☀️ ' + 'DAY ' + s.day + ' 아침이에요.</b>' + (mo && mo.ev ? '<ul class="mlist">' + (s.grown && s.grown.day === s.day && s.grown.list.length ? (s.grown.shown = 1, '<li>🌱 밤새 자랐어요: ' + esc(s.grown.list.slice(0, 3).map(x => x.name + ' ' + ({ hp: '체력', agi: '순발력', spec: '손재주' })[x.k] + ' +1').join(', ')) + (s.grown.list.length > 3 ? ' 외 ' + (s.grown.list.length - 3) + '마리' : '') + '</li>') : '') + (mo.ev ? '<li>' + esc(mo.ev.replace(' 오늘 깜짝 소식:', '')) + '</li>' : '') + '</ul>' : '') + '<small>' + '지금 밀가루 ' + s.flour + '개분, ' + A.MENU[tm].fill + ' ' + s.fill[tm] + '개분 있어요.' +
+        L.push('<div class="card morn"><b>☀️ ' + 'DAY ' + s.day + ' 아침이에요.</b>' + (mo && mo.ev ? '<ul class="mlist">' + (s.grown && s.grown.day === s.day && s.grown.list.length ? (s.grown.shown = 1, '<li>🌱 밤새 자랐어요: ' + esc(s.grown.list.slice(0, 3).map(x => x.name + ' ' + ({ hp: '체력', agi: '순발력', spec: '손재주' })[x.k] + ' +1').join(', ')) + (s.grown.list.length > 3 ? ' 외 ' + (s.grown.list.length - 3) + '마리' : '') + '</li>') : '') + (mo.ev ? '<li>' + esc(mo.ev.replace(' 오늘 깜짝 소식:', '')) + '</li>' : '') + '</ul>' : '') + '<small>' + '' +
           (s.up.auto ? ' 자동 구매가 켜져 있으면 모자랄 때 알아서 사요.' : ' 낮에 떨어지면 기계 위 말풍선을 눌러 1포대씩 ' + Math.round((A.CFG.RUSH - 1) * 100) + '% 비싸게 사야 해요.') + '</small></div>');
       }
       L.push('<button class="newsln" data-act="open" data-arg="news"><span>' + (NEWS_IC[s.news.t] || '📰') + '</span><b>' + esc(s.news.text) + '</b><i>시세 ›</i></button>');
       L.push('<div class="tiles">');
       const tile = (k, name, have, unit, price, act, one, five) => '<div class="tile">' + badge(P[k] ? P[k].pct : 0) + '<img class="ti ing" src="assets/ingicon/' + k + '.png?v=i2" alt=""><div class="tn">' + name + '</div><div class="ts">남은 양 ' + have + '개</div>' + (window.ABF_PLUS && window.ABF_PLUS.k === k ? '<div class="plusf">+' + window.ABF_PLUS.n + '개</div>' : '') +
-        '<div class="tb"><button data-act="' + act + '" data-arg="' + one + '">×1 🪙' + price + '</button><button class="alt" data-act="' + act + '" data-arg="' + five + '">×5 🪙' + price * 5 + '</button></div></div>';
+        '<div class="tb"><button data-act="' + act + '" data-arg="' + one + '">×1 🪙' + price + (P[k] && P[k].pct ? ' <s>' + P[k].base + '</s>' : '') + '</button><button class="alt" data-act="' + act + '" data-arg="' + five + '">×5 🪙' + price * 5 + (P[k] && P[k].pct ? ' <s>' + P[k].base * 5 + '</s>' : '') + '</button></div></div>';
       L.push(tile('flour', '밀가루', s.flour, '포대', A.flourPrice(s), 'buyFlour', '1', '5'));
       for (const m of A.MENUS) { if (!s.unlocked.includes(m.id)) continue; L.push(tile(m.id, m.fill, s.fill[m.id], '통', A.fillPrice(s, m.id), 'buyFill', m.id + ':1', m.id + ':5')); }
       const nxt = A.MENUS.find(m => !s.unlocked.includes(m.id));
@@ -893,6 +914,15 @@ const UI = {
         '<div class="card"><small>자동 저장: 10초마다, 그리고 앱을 닫을 때. 앱을 끄면 공장도 그 자리에서 멈추고, 다시 켜면 그 시간부터 이어서 돌아가요.</small></div>' +
         '<div class="row"><button class="pill navb" data-act="open" data-arg="help">❔ 도움말</button><button class="pill warn" data-act="open" data-arg="reset">처음부터 다시</button></div>';
     },
+    shopTab(s) {   // 수정39: 맨 아래 상점 탭
+      const d = UI.dots ? UI.dots() : {}, tut = A.tutOn(s), it = (arg, ic, nm, sub, dot) => '<button class="shg' + (tut && arg === 'market' ? ' tutgo' : '') + '" data-act="open" data-arg="' + arg + '"><span class="shi">' + ic + '</span><b>' + nm + '</b><small>' + sub + '</small>' + (dot ? '<i class="rd"></i>' : '') + '</button>';
+      return UI.head('상점') + (tut ? '<p class="hint">🌲 알바숲에서 첫 알바생들을 데려와요!</p>' : '') + '<div class="shgrid">' + it('market', '🌲', '알바숲', '알바·직원 고용', d.market) + it('shop', '🛒', '눈송이마켓', '재료 사기', d.shop) + it('news', '📰', '장바구니 소식', '오늘 재료값', false) + it('ads', '📣', '광고사무소', '손님 부르기', false) + it('store', '🏪', '이웃 맛집', '우리 가게·순위', false) + '</div>';
+    },
+    hireFull(s, p) {   // 수정39: 자리가 다 찼을 때 고용
+      const c = s.market[+p.arg]; if (!c) return UI.head('고용') + '<div class="row"><button class="pill" data-act="back">닫기</button></div>';
+      const cost = A.freeHire(s, c) ? 0 : c.hire;
+      return UI.head('자리가 다 찼어요') + '<p class="big">' + A.SP_NAME[c.sp] + ' 자리가 다 찼어요. 그래도 고용할까요?<br><small>' + (cost ? '일당 🪙' + cost + '은 바로 나가고, ' : '') + '빈자리가 생길 때까지 쉬어요. 자리 버튼에서 바꿔 앉힐 수 있어요.</small></p><div class="row"><button class="pill" data-act="back">취소</button><button class="pill go" data-act="hireGo" data-arg="' + p.arg + '">고용하기</button></div>';
+    },
     reset() { return UI.head('처음부터 다시') + '<p class="big">저장된 공장을 지우고 첫날로 돌아갈까요?<br><small>되돌릴 수 없어요.</small></p><div class="row"><button class="pill" data-act="back">아니요</button><button class="pill warn" data-act="reset">지우고 다시</button></div>'; },
     help() {
       return UI.head('도움말') + '<div class="scroll"><p>고양이가 꾹꾹 반죽을 만들면 → 햄스터가 속을 채우고 → 카피바라가 굽고 → 강아지가 포장해서 벨트 끝 진열대에 올려요. 손님이 봉투를 집어 가면 돈이 들어와요.</p>' +
@@ -922,6 +952,12 @@ const UI = {
       case 'replace': if (arg === 'news') s.newsSeen = s.day; this.replace(arg); return;
       case 'holdGo': { this.open('market'); const t = this.popupTop(); if (t && this.s.amHold) { t.sp = this.s.amHold; t.seg = 'day'; } this.render(); return; }
       case 'mseg': case 'msp': { const t = this.popupTop(); if (t) { if (name === 'mseg') t.seg = arg; else t.sp = arg; this.render(); } return; }
+      case 'tmPick': case 'tmSeat': case 'tmRest': {   // 수정40: 영업관리 자리 넣기
+        const t = this.popupTop(); if (!t) return; const sp = t.sp || 'cat';
+        const put = (id, i) => { const B = s.slots[sp][i], at = A.assignedSlot(s, id); if (!A.assign(s, sp, i, id)) { say('이 자리에는 못 앉아요.'); return; } if (B && B !== id && at && at.sp === sp) A.assign(s, sp, at.i, B); t.sel = null; t.seat = null; t.popAt = i; t.popT = Date.now(); this.sfx('tap'); const a = A.animal(s, id); say(A.josa(a.name, '이') + ' ' + (i + 1) + '번 자리에 앉았어요.'); setTimeout(() => { if (this.popupTop() === t) this.render(); }, 950); };
+        if (name === 'tmRest') { A.sendRest(s, arg); t.sel = null; say('꼬리하우스에 쉬러 갔어요.'); this.render(); return; }
+        if (name === 'tmPick') { if (t.seat != null && t.seat < s.open[sp]) put(arg, t.seat); else t.sel = t.sel === arg ? null : arg; this.render(); return; }
+        const i = +arg; if (t.sel) put(t.sel, i); else t.seat = t.seat === i ? null : i; this.render(); return; }
       case 'subTab': { const t = this.popupTop(); if (t) { t.sub = arg; this.render(); } return; }
       case 'tab': { const t = this.popupTop(); if (t) { t.tab = arg; this.react = null; this.react2('tab', arg); this.render(); } return; }
       case 'pause': s.paused = true; break;
@@ -937,7 +973,9 @@ const UI = {
       case 'unlock': r = A.unlockMenu(s, arg); say(r.ok ? A.josa(A.MENU[arg].name, '이') + ' 열렸어요!' + (r.order ? ' 주문표에 ' + A.MENU[arg].name + ' 주문이 하나 들어왔어요.' : '') : r.why); if (r.ok) this.sfx('fanfare'); break;
       case 'buyFlour': r = A.buyFlour(s, +arg); if (r) { window.ABF_PLUS = { k: 'flour', n: +arg * A.CFG.FLOUR_BAG }; clearTimeout(this._plusT); this._plusT = setTimeout(() => { window.ABF_PLUS = null; }, 50); } else say('코인이 모자라요.'); this.sfx('coin'); break;
       case 'buyFill': { const [m, n] = arg.split(':'); r = A.buyFill(s, m, +n); if (r) { window.ABF_PLUS = { k: m, n: +n * A.CFG.FILL_BAG }; clearTimeout(this._plusT); this._plusT = setTimeout(() => { window.ABF_PLUS = null; }, 50); } else say('코인이 모자라요.'); this.sfx('coin'); break; }
-      case 'hire': if (A.tutOn(s)) setTimeout(() => { const el = this.el && this.el.querySelector('.pop .tile:not(.done) .tb button:not([disabled])'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80); r = A.hire(s, +arg); say(r.ok ? A.josa(r.a.name, '이') + ' 우리 가게 알바가 됐어요!' + (A.assignedSlot(s, r.a.id) ? ' 바로 일을 시작해요.' : ' 빈자리가 없어 오늘은 쉬어요. 자리를 늘리거나 비우면 일해요.') : r.why); if (r.ok) this.sfx('fanfare'); break;
+      case 'hireGo': this.back();   // 수정39
+      case 'hire': if (name === 'hire') { const c0 = s.market[+arg]; if (c0 && !c0.sold && !A.tutOn(s) && s.roster.filter(a => a.sp === c0.sp).length < A.CFG.ROSTER_MAX && s.slots[c0.sp] && s.slots[c0.sp].slice(0, s.open[c0.sp]).every(Boolean)) { this.open('hireFull', arg); return; } }
+        if (A.tutOn(s)) setTimeout(() => { const el = this.el && this.el.querySelector('.pop .tile:not(.done) .tb button:not([disabled])'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 80); r = A.hire(s, +arg); say(r.ok ? A.josa(r.a.name, '이') + ' 우리 가게 알바가 됐어요!' + (A.assignedSlot(s, r.a.id) ? ' 바로 일을 시작해요.' : ' 빈자리가 없어 오늘은 쉬어요. 자리를 늘리거나 비우면 일해요.') : r.why); if (r.ok) this.sfx('fanfare'); break;
       case 'buyFurn': { const [sp, k, lv] = arg.split(':'); r = A.buyFurn(s, sp, k, +lv); say(r.ok ? '꼬리하우스에 들였어요!' : r.why); if (r.ok) this.sfx('fanfare'); break; }
       case 'claim': if (A.claimQuest(s, arg)) { say('보상을 받았어요!'); this.sfx('coin'); } break;
       case 'openSlot': { const sp = arg; r = A.openSlot(s, sp); say(r.ok ? (r.a ? '자리가 늘었어요. ' + A.josa(r.a.name, '이') + ' 바로 앉았어요.' : '자리가 늘었어요. 알바숲에서 ' + A.SP_NAME[sp] + ' 알바생이 입단하면 여기 앉아요.') : r.why); if (r.ok) { this.sfx('fanfare'); const t = this.popupTop(); if (t && t.view === 'slot') { this.back(); return; } } break; }

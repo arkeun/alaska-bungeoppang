@@ -272,6 +272,7 @@ function st(s) {
     hints: {}, recTry: {}, deco: {}, tent: 'red', dex: { looks: {}, stories: {}, scenes: {}, menus: {}, pages: {}, extra: {} }, ach: {}, title: null,
     lim: null, best: 0, capEst: 18, buff: {}, train: 0, pairCnt: 0, burn: null, seen: {}, dayMade: 0, winSt: {} };
   for (const k in D) if (o[k] === undefined) o[k] = D[k];
+  for (const id in o.act) if (QMAP[id] && QMAP[id].kind === 'recipe') delete o.act[id]; if (o.ready) o.ready = o.ready.filter(id => !(QMAP[id] && QMAP[id].kind === 'recipe')); if (o.offer) o.offer = o.offer.filter(id => !(QMAP[id] && QMAP[id].kind === 'recipe'));   // 수정39: 하던 레시피 이야기도 정리
   if (!o.mig17) {   // 예전 저장에 남은 옛말 고치기
     o.mig17 = 1; const fx = x => x.replace(/숙소/g, '꼬리하우스').replace(/꼬리단원/g, '알바').replace(/꼬리단/g, '우리 가게').replace(/용병/g, '알바').replace(/재료상/g, '눈송이마켓').replace(/설비 강화/g, '가게 꾸미기');
     (s.daily && s.daily.list || []).concat(s.quests || []).forEach(q => { if (q && typeof q.text === 'string') q.text = fx(q.text); });
@@ -428,7 +429,7 @@ function rivalWaiting(s) { const r = st(s).rival; return !!(r && !r.accepted && 
 function candMain(s, o, lv) { const q = MAIN.find(x => !o.done[x.id]); return q && q.lv <= lv && !o.act[q.id] ? q.id : null; }
 function candSide(s, o, lv) {
   // 리그가 오르면 그 리그의 새 메뉴 레시피가 먼저 와요
-  for (let L = 1; L <= lv; L++) {
+  for (let L = 1; L <= lv && false; L++) {   // 수정39: 새 맛 열기(레시피 손님) 없앰
     const id = LV_RECIPE[L], q = QMAP[id]; if (!q || q.kind !== 'recipe' || o.done[id] || o.act[id]) continue;
     if (q.menu && (s.unlocked.includes(q.menu) || (o.hints[q.menu] || 0) >= 3)) { o.done[id] = s.day; continue; }
     return id;
