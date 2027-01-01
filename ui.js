@@ -772,7 +772,7 @@ const UI = {
       L.push('</div><div class="row"><button class="pill' + (can ? ' go' : '') + '" ' + (can ? 'data-act="attend"' : 'disabled') + '>' + (can ? '오늘 보상 받기' : '오늘은 받았어요 · 내일 또 와요') + '</button></div>');
       return L.join('');
     },
-    // 우리 가게: 간판, 이름, 리그, 좋아요, 메뉴, 사장님 한마디, 랭킹, 모든 리뷰
+    // 우리 가게: 간판, 이름, 리그, 좋아요, 메뉴, 랭킹, 모든 리뷰 (수정38: 사장님 한마디 뺌)
     store(s) {
       A.ensureSys(s); if (A.markReview && s.revDay !== s.day) { s.revDay = s.day; A.markReview(s); }
       const nm = (s.name || '알래스카 붕어빵').trim(), lg = A.LEAGUES[s.league.lv], rk = A.myRank(s);
@@ -780,7 +780,6 @@ const UI = {
       L.push('<div class="signbd"><span>' + esc(nm) + '</span></div>');
       L.push('<div class="card"><b>가게 이름</b><div class="row nmrow"><input class="nm" maxlength="12" placeholder="알래스카 붕어빵" value="' + esc(nm) + '"><button class="go" data-act="rename">바꾸기</button></div></div>');
       L.push('<div class="tiles"><div class="tile"><span class="ti">🏅</span><div class="tv">' + lg + '</div><div class="ts">' + rk + '등</div></div><div class="tile"><span class="ti hrt">♥</span><div class="tv">' + s.likes + '</div><div class="ts">좋아요</div></div></div>');
-      L.push('<div class="card"><b>사장님 한마디</b><div class="row nmrow"><input class="motto" maxlength="30" placeholder="오늘도 따끈하게 구워요!" value="' + esc(s.motto || '') + '"><button class="go" data-act="motto">저장</button></div></div>');
       L.push('<h3>메뉴</h3><div class="card menu">' + A.MENUS.filter(m => s.unlocked.includes(m.id)).map(m => '<div class="mr"><span>' + m.name + '</span><b>₩' + A.sellPrice(s, { menu: m.id, q: 1 }) + '</b></div>').join('') + '</div>');
       L.push('<h3>이웃 맛집</h3><div class="card rank">' + A.ranking(s).map(r => { const pv = s.league.prev && s.league.prev[r.me ? '__me' : r.name], ud = pv ? (r.rank < pv ? '<em class="rup">▲</em>' : r.rank > pv ? '<em class="rdn">▼</em>' : '') : ''; return '<div class="rr' + (r.me ? ' me' : '') + '"><b>' + r.rank + '</b><img class="nbf" src="' + (NB_FACE[r.me ? 'boru' : NB_OF[r.name]] || NB_FACE.boru) + '" alt=""><span>' + esc(r.name) + ud + '</span><i>♥ ' + r.likes + '</i></div>'; }).join('') + '<small>하루가 끝날 때 1등이면 다음 맛집으로 올라가요.</small></div>');
       L.push('<div class="row"><button class="pill navb" data-act="open" data-arg="dex">📖 도감</button><button class="pill navb" data-act="open" data-arg="deco">🎁 자랑 선반</button></div>');

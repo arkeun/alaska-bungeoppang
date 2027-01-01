@@ -43,7 +43,7 @@
     var T=full?'0px':(ios||qt)?window.ABF_APP.ft+'px':'max(env(safe-area-inset-top,0px),'+window.ABF_APP.ft+'px)', B='max(env(safe-area-inset-bottom,0px),'+window.ABF_APP.fb+'px)';
     // iOS 18 홈 화면 앱: 레이아웃 높이(innerHeight)가 793으로 잡혀서 position:fixed 요소는 그 아래(홈 막대 쪽)가 안 그려짐(진단표로 확인, Dec 31).
     // 그래서 html·body를 화면 크기 그대로 두고, 게임과 UI는 fixed 대신 문서 위 absolute로 둠
-    document.write('<style>html.app{position:relative;width:'+sw+'px;height:'+sh+'px;margin:0;overflow:hidden;overscroll-behavior:none;background:#7f4d27 url(app_top_wood.png?v=s37d-01012239) 50% 0/100% auto repeat-y}html.app body{position:relative;width:'+sw+'px;height:'+sh+'px;margin:0;overflow:hidden;background:transparent}html.app{--sb:'+B+'}html.app .lbar{bottom:calc(1.2% + var(--sb))}html.app #game{position:absolute;left:0;top:'+T+';right:auto;bottom:auto;width:'+sw+'px;height:calc('+sh+'px - '+T+')}html.app #ui{position:absolute}'+(full?'html.app .pop:not(.sm){margin-top:'+window.ABF_APP.ft+'px}':'')+'</style>');
+    document.write('<style>html.app{position:relative;width:'+sw+'px;height:'+sh+'px;margin:0;overflow:hidden;overscroll-behavior:none;background:#7f4d27 url(app_top_wood.png?v=s38f-01020243) 50% 0/100% auto repeat-y}html.app body{position:relative;width:'+sw+'px;height:'+sh+'px;margin:0;overflow:hidden;background:transparent}html.app{--sb:'+B+'}html.app .lbar{bottom:calc(1.2% + var(--sb))}html.app #game{position:absolute;left:0;top:'+T+';right:auto;bottom:auto;width:'+sw+'px;height:calc('+sh+'px - '+T+')}html.app #ui{position:absolute}'+(full?'html.app .pop:not(.sm){margin-top:'+window.ABF_APP.ft+'px}':'')+'</style>');
     // 키보드(간판 이름 쓰기 등)를 닫은 뒤 화면이 위로 밀려 있으면 제자리로
     var top0=function(){try{if(window.scrollY||window.scrollX||(window.visualViewport&&visualViewport.offsetTop))window.scrollTo(0,0);}catch(e){}};
     document.addEventListener('focusout',function(){setTimeout(top0,80);setTimeout(top0,450);});
@@ -77,7 +77,7 @@
   var showDiag=function(){var o=document.getElementById('abfdiag');if(o){o.remove();return;}o=document.createElement('pre');o.id='abfdiag';o.style.cssText='position:fixed;left:6px;right:6px;top:30%;z-index:99999;margin:0;padding:8px;background:rgba(0,0,0,.85);color:#fff;font:11px/1.4 monospace;white-space:pre-wrap;word-break:break-all;border-radius:8px';o.textContent=window.ABF_DIAG();o.onclick=function(){o.remove();};document.body.appendChild(o);};
   if(/[?&]debug=1/.test(q))window.addEventListener('load',function(){setTimeout(showDiag,2500);});
   // 새 버전 확인: 게임을 고쳐 올리면 다음에 열거나 돌아올 때 저장하고 새로 불러옴
-  var V='s37d-01012239';
+  var V='s38f-01020243';
   function chk(){
     if(!window.fetch)return;
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -493,20 +493,21 @@ h3+.gup,.gup{background:#fff1c9;border:.1em solid #e0a43a;border-radius:.7em;pad
 .rvf{width:1.9em;height:1.9em;border-radius:50%;background:#fff4e1;border:.08em solid #ecd6ae;object-fit:cover;flex:none}.srv .r1 .rvf{width:2em;height:2em}.srv .r1 .rvb{flex:1;min-width:0;display:flex;flex-direction:column;gap:.05em}.srv .r1 .rvh{display:flex;align-items:center;gap:.4em}.srv .r1 .rvn{font-size:.92em;color:#7a4a22;white-space:nowrap}.srv .r1 .rvt{white-space:normal;line-height:1.25}.card.rv2{flex-direction:row;align-items:flex-start;gap:.55em}.rv2 .rvf{width:2.6em;height:2.6em}.rv2 .rvb{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15em}.rv2 .rvh{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}.rv2 .rvh b{color:#7a4a22;font-size:.92em}.rv2 .rvh small{margin-left:auto;color:#a08a70}
 .rank .rr{padding:3px 2px}.rank .nbf{width:30px;height:30px;border-radius:50%;background:#fff4e1;border:1px solid #ecd6ae;object-fit:cover;flex:none}
 .pop-evening .snbig{display:flex;flex-direction:column;align-items:center;margin:.1em 0 .35em;line-height:1.1}.pop-evening .snbig b{font-size:2.1em}.pop-evening .snbig small{color:#9a7a58;font-size:.78em}.pop-evening .rcp{background:#fff;border:.1em dashed #e2c89c;border-radius:.6em;padding:.3em .6em;margin-bottom:.35em}.pop-evening .rh{font-size:.78em;font-weight:700;color:#9a6a3a;margin:.25em 0 .1em}.pop-evening .rc{display:flex;justify-content:space-between;align-items:baseline;font-size:.82em;line-height:1.45}.pop-evening .rc b{font-variant-numeric:tabular-nums;text-align:right}.pop-evening .rc small{color:#a08a70}.pop-evening .rt{border-top:.08em solid #ead9bf;margin-top:.1em;padding-top:.1em;font-weight:700}.pop-evening .sg4{display:grid;grid-template-columns:repeat(2,1fr);gap:.35em;margin:.2em 0 .4em}.pop-evening .sg4>div{background:#fff;border:.1em solid #ecd6ae;border-radius:.8em;padding:.35em .2em;display:flex;flex-direction:column;align-items:center;line-height:1.15}.pop-evening .sg4 span{font-size:1.1em}.pop-evening .sg4 b{font-size:1.15em}.pop-evening .sg4 small{font-size:.72em;color:#9a7a58}.pop-evening .sxp{display:flex;flex-direction:column;gap:.2em}.pop-evening .xr{display:flex;align-items:center;gap:.4em;background:#fff;border-radius:.6em;padding:.2em .45em;font-size:.78em;transition:background .2s}.pop-evening .xm{flex:1;min-width:0}.pop-evening .xt{display:flex;align-items:baseline;gap:.4em;white-space:nowrap}.pop-evening .xt .xd{margin-left:auto;color:#e07020;font-weight:700}.pop-evening .xb{position:relative;height:.55em;border-radius:.3em;background:#efe3cf;overflow:hidden;margin-top:.15em}.pop-evening .xb i{position:absolute;top:0;bottom:0;left:0}.pop-evening .xo{background:#e9b04a}.pop-evening .xn{background:#7ccf5a}.pop-evening .xr.flash{background:#fff0b8}.pop-evening .xr img{width:2em;height:2em;object-fit:contain}.pop-evening .xt b{flex:none}.pop-evening .xt span{color:#5a9a4a;font-weight:700}.pop-evening .xt em{font-style:normal;font-weight:700;color:#9a6a3a}.pop-evening .xr.lu{background:#fff4d6}.pop-evening .evdots{display:flex;justify-content:center;gap:.5em;margin:.35em 0 .1em}.pop-evening .evdots button{width:.6em;height:.6em;border-radius:50%;border:0;padding:0;background:#e2cfae}.pop-evening .evdots button.on{background:#e08a2a;width:1.4em;border-radius:.3em}.pop-evening .evtabs{margin:.1em 0 .35em}
+/* 수정38 */.rank .rr{padding:5px 2px;align-items:center}.rank .nbf{width:54px;height:54px;border-width:2px}.A31 .av,.ev3.A31 .av{width:4.1em;height:4.1em}.A31,.ev3.A31{column-gap:.6em}
 </style>
 </head>
 <body>
 <div id="loading">알래스카 붕어빵 공장 여는 중…<div class="b"><div id="loadbar"></div></div></div>
 <div id="game"></div>
 <div id="ui"></div>
-<script src="phaser.min.js?v=s37d-01012239"></script>
-<script src="sim.js?v=s37d-01012239"></script>
-<script src="story.js?v=s37d-01012239"></script>
-<script src="ui.js?v=s37d-01012239"></script>
-<script src="wk_bori.js?v=s37d-01012239"></script>
-<script async src="wk_cat.js?v=s37d-01012239"></script>
-<script async src="wk_ham.js?v=s37d-01012239"></script>
-<script async src="wk_cpcg.js?v=s37d-01012239"></script>
-<script src="game.js?v=s37d-01012239"></script>
+<script src="phaser.min.js?v=s38f-01020243"></script>
+<script src="sim.js?v=s38f-01020243"></script>
+<script src="story.js?v=s38f-01020243"></script>
+<script src="ui.js?v=s38f-01020243"></script>
+<script src="wk_bori.js?v=s38f-01020243"></script>
+<script async src="wk_cat.js?v=s38f-01020243"></script>
+<script async src="wk_ham.js?v=s38f-01020243"></script>
+<script async src="wk_cpcg.js?v=s38f-01020243"></script>
+<script src="game.js?v=s38f-01020243"></script>
 </body>
 </html>
